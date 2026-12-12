@@ -1,0 +1,23 @@
+# virtualenv
+.venv/
+
+# secrets
+.env
+
+# raw data (re-downloaded by the loader) and large/derived artifacts
+data/raw/
+data/processed/
+data/index/
+
+# sqlite run log
+*.db
+
+# model / HF caches
+.cache/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+
+# keep outputs/tables and outputs/figures (small result files) in the repo,
+# but ignore the sqlite db that lands in outputs/
+outputs/runs.db

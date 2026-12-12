@@ -1,0 +1,6 @@
+{
+  "intake_routing_accuracy": 0.6761,
+  "intake_scored_incidents": 4551,
+  "sklearn_accuracy": 0.6563,
+  "test_incidents": 4553
+}

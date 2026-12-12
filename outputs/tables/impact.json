@@ -1,0 +1,12 @@
+{
+  "threshold": 0.6,
+  "test_incidents": 4553,
+  "self_answered": 2404,
+  "helped_tickets": 123,
+  "harmed_tickets": 142,
+  "net_tickets_improved": -19,
+  "reassignments_avoided": 214,
+  "reassignments_added": 142,
+  "net_reassignments_avoided": 72,
+  "sla_misses_avoided_upper_bound": 34
+}

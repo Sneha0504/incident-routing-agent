@@ -1,0 +1,36 @@
+{
+  "validation_incidents": 3642,
+  "table": [
+    {
+      "threshold": 0.3,
+      "escalation_rate": 0.097,
+      "answered_share": 0.903,
+      "self_answered_accuracy": 0.589
+    },
+    {
+      "threshold": 0.4,
+      "escalation_rate": 0.177,
+      "answered_share": 0.823,
+      "self_answered_accuracy": 0.61
+    },
+    {
+      "threshold": 0.5,
+      "escalation_rate": 0.319,
+      "answered_share": 0.681,
+      "self_answered_accuracy": 0.663
+    },
+    {
+      "threshold": 0.6,
+      "escalation_rate": 0.46,
+      "answered_share": 0.54,
+      "self_answered_accuracy": 0.707
+    },
+    {
+      "threshold": 0.7,
+      "escalation_rate": 0.584,
+      "answered_share": 0.416,
+      "self_answered_accuracy": 0.741
+    }
+  ],
+  "chosen_threshold": 0.6
+}

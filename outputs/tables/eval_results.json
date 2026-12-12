@@ -1,0 +1,38 @@
+{
+  "backend": "standin",
+  "model": "deterministic-standin",
+  "is_standin": true,
+  "sample_size": 300,
+  "seed": 42,
+  "threshold": 0.6,
+  "forced_top1_all": {
+    "intake_routing": 0.693,
+    "sklearn": 0.673
+  },
+  "per_prompt": [
+    {
+      "prompt_version": "v1",
+      "answered": 171,
+      "escalation_rate": 0.43,
+      "agent_self_accuracy_on_answered": 0.778,
+      "intake_accuracy_on_answered": 0.789,
+      "sklearn_accuracy_on_answered": 0.778,
+      "agent_forced_top1_all": 0.637,
+      "correct_over_all": 0.443,
+      "mean_latency_s": 0.012,
+      "median_latency_s": 0.011
+    },
+    {
+      "prompt_version": "v2",
+      "answered": 171,
+      "escalation_rate": 0.43,
+      "agent_self_accuracy_on_answered": 0.778,
+      "intake_accuracy_on_answered": 0.789,
+      "sklearn_accuracy_on_answered": 0.778,
+      "agent_forced_top1_all": 0.637,
+      "correct_over_all": 0.443,
+      "mean_latency_s": 0.011,
+      "median_latency_s": 0.011
+    }
+  ]
+}

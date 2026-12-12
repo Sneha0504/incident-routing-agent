@@ -1,0 +1,7 @@
+{
+  "standin": {
+    "agent_self_accuracy_on_answered": 0.778,
+    "sample_size": 300,
+    "seed": 42
+  }
+}

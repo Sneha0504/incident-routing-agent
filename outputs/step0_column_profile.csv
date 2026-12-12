@@ -1,0 +1,37 @@
+column,dtype,n_unique,missing_pct,sample_values
+number,object,24918,0.0,INC0000045 | INC0000047 | INC0000057 | INC0000060 | INC0000062
+incident_state,object,9,0.0,New | Resolved | Closed | Active | Awaiting User Info
+active,object,2,0.0,True | False
+reassignment_count,object,28,0.0,0 | 1 | 2 | 3 | 4
+reopen_count,object,9,0.0,0 | 1 | 2 | 3 | 4
+sys_mod_count,object,115,0.0,0 | 2 | 3 | 4 | 1
+made_sla,object,2,0.0,True | False
+caller_id,object,5244,0.02,Caller 2403 | Caller 4416 | Caller 4491 | Caller 3765 | Caller 2146
+opened_by,object,207,3.41,Opened by  8 | Opened by  397 | Opened by  180 | Opened by  131 | Opened by  24
+opened_at,object,19849,0.0,29/2/2016 01:16 | 29/2/2016 04:40 | 29/2/2016 06:10 | 29/2/2016 06:38 | 29/2/2016 06:58
+sys_created_by,object,185,37.45,Created by 6 | Created by 171 | Created by 81 | Created by 62 | Created by 13
+sys_created_at,object,11552,37.45,29/2/2016 01:23 | 29/2/2016 04:57 | 29/2/2016 06:42 | 29/2/2016 07:26 | 29/2/2016 07:17
+sys_updated_by,object,846,0.0,Updated by 21 | Updated by 642 | Updated by 804 | Updated by 908 | Updated by 746
+sys_updated_at,object,50664,0.0,29/2/2016 01:23 | 29/2/2016 08:53 | 29/2/2016 11:29 | 5/3/2016 12:00 | 29/2/2016 04:57
+contact_type,object,5,0.0,Phone | Email | Self service | Direct opening | IVR
+location,object,224,0.05,Location 143 | Location 165 | Location 204 | Location 93 | Location 108
+category,object,58,0.06,Category 55 | Category 40 | Category 20 | Category 9 | Category 53
+subcategory,object,254,0.08,Subcategory 170 | Subcategory 215 | Subcategory 125 | Subcategory 97 | Subcategory 168
+u_symptom,object,525,23.26,Symptom 72 | Symptom 471 | Symptom 450 | Symptom 232 | Symptom 580
+cmdb_ci,object,50,99.69,cmdb_ci 31 | cmdb_ci 23 | cmdb_ci 22 | cmdb_ci 6 | cmdb_ci 3
+impact,object,3,0.0,2 - Medium | 1 - High | 3 - Low
+urgency,object,3,0.0,2 - Medium | 3 - Low | 1 - High
+priority,object,4,0.0,3 - Moderate | 2 - High | 4 - Low | 1 - Critical
+assignment_group,object,78,10.03,Group 56 | Group 70 | Group 24 | Group 25 | Group 23
+assigned_to,object,234,19.4,Resolver 89 | Resolver 31 | Resolver 6 | Resolver 125 | Resolver 78
+knowledge,object,2,0.0,True | False
+u_priority_confirmation,object,2,0.0,False | True
+notify,object,2,0.0,Do Not Notify | Send Email
+problem_id,object,252,98.38,Problem ID  2 | Problem ID  4 | Problem ID  44 | Problem ID  141 | Problem ID  5
+rfc,object,181,99.3,CHG0000404 | CHG0000647 | CHG0000127 | CHG0000646 | CHG0000507
+vendor,object,4,99.83,code 8s | Vendor 3 | Vendor 2 | Vendor 1
+caused_by,object,3,99.98,CHG0000132 | CHG0000097 | CHG0001327
+closed_code,object,17,0.5,code 5 | code 10 | code 3 | code 7 | code 6
+resolved_by,object,216,0.16,Resolved by 149 | Resolved by 81 | Resolved by 5 | Resolved by 113 | Resolved by 62
+resolved_at,object,18505,2.22,29/2/2016 11:29 | 1/3/2016 09:52 | 1/3/2016 02:55 | 2/3/2016 12:06 | 29/2/2016 15:51
+closed_at,object,2707,0.0,5/3/2016 12:00 | 6/3/2016 10:00 | 6/3/2016 03:00 | 7/3/2016 13:00 | 5/3/2016 16:00

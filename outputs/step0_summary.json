@@ -1,0 +1,11 @@
+{
+  "n_events": 141712,
+  "n_incidents": 24918,
+  "n_cancelled": 0,
+  "n_not_closed": 0,
+  "n_incomplete_noncancel": 0,
+  "remaining": 24918,
+  "gt_missing": 2157,
+  "intake_missing": 906,
+  "verdict": "NO real free text. Every string/categorical field is an anonymized code (e.g. 'Category 26', 'Group 70', 'Caller 2403') or a timestamp/boolean. Build on structured fields only."
+}
