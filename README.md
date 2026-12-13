@@ -188,6 +188,14 @@ paced sample, so they carry more sampling noise than the 300-ticket stand-in. Me
 wall-clock latency was ~503s/ticket, but that is almost entirely the deliberate
 rate-limit pacing (forced sleeps between calls), not the model's own speed.
 
+**Why the agent escalated.** Of the 50 escalations, only **7** were genuine
+low-confidence / neighbor-tie escalations; the other **43** were "reached max tool
+steps" - the model kept calling tools and never produced a route within its 3
+allowed steps, so it defaulted to escalating. In other words most escalations are
+the agent running out of steps, not the agent judging itself unsure. Raising
+`MAX_TOOL_STEPS` (currently 3) would likely convert many of these into real routes,
+which is a config knob worth trying with a larger token budget.
+
 ### Impact estimate (full test set) - net is negative
 
 The agent both helps and harms, so a one-sided "look how many we fixed" number
@@ -269,8 +277,9 @@ worth studying):
 ## Limitations
 
 - **Main one: the agent does not beat intake routing on this data.** On the
-  fair same-subset comparison it loses to intake routing and ties sklearn, and on
-  forced top-1 over all tickets it comes last. The net impact at threshold 0.6 is
+  stand-in's fair same-subset comparison it loses to intake routing and ties
+  sklearn; on the real Groq run it loses to **both** baselines. On forced top-1
+  over all tickets it comes last either way. The net impact at threshold 0.6 is
   negative. We report this because it is what the numbers say.
 - No free text: the agent routes on coarse anonymized codes, so there is a hard
   ceiling on how well any method can do. Real ticket descriptions would likely
@@ -297,8 +306,14 @@ worth studying):
   tickets, prompt v1) rather than the full 300 x 2, so its numbers carry more
   sampling noise than the stand-in and baseline numbers. The `--paced` flag spaces
   calls out to stay under the limit.
-- Evaluation uses a 300-incident sample for speed; baselines were also checked on
-  the full test set.
+- Two sample sizes appear on purpose: the **stand-in** headline and the baselines
+  use a **300**-incident sample (seed 42) for speed, while the **real Groq** run is
+  the smaller **120**-ticket paced sample (free-tier limit). They are different row
+  sets, not a conflict; baselines were also checked on the full test set.
+- The review dashboard defaults to showing **all** logged runs (Groq + both
+  stand-in runs = 720 rows). To see only the real agent, set the sidebar
+  **Backend = `groq`** and **Prompt = `v1`**; the combined "all" view mixes the
+  stand-in rows in and will not match the README's Groq numbers.
 
 ## Repo layout
 
