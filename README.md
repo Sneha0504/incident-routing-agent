@@ -233,6 +233,39 @@ make dashboard    # open the Streamlit app
 Without a key, `make all` runs the offline stand-in. Add a Groq key to `.env`
 (copy `.env.example`) and re-run `make eval` for the real agent numbers.
 
+## Dashboard
+
+Every routing decision is logged to SQLite (`outputs/runs.db`), and a small
+Streamlit app lets you review them. Launch it with:
+
+```
+make dashboard          # or: streamlit run app/streamlit_app.py
+```
+
+It opens at `http://localhost:8501`. In the sidebar, set **Backend = `groq`** and
+**Prompt = `v1`** to see the real tool-calling run (or leave them on `all` to
+include the offline stand-in). The runs database is not committed to the repo, so
+after cloning you need to run `make eval` once to populate it - the stand-in
+backend works with no API key, so you can see the dashboard without a Groq key.
+
+The screenshots below are from the real Groq run (`openai/gpt-oss-20b`, 120-ticket
+paced sample).
+
+**Ticket view** - the agent's route for one incident, its confidence and reasoning,
+the tools it called, and the similar past incidents it retrieved:
+
+![Ticket view](docs/images/dashboard-ticket-groq.png)
+
+**Escalated queue** - the tickets the agent was not confident enough to route and
+sent to a human:
+
+![Escalated queue](docs/images/dashboard-escalated.png)
+
+**Failure review** - the tickets the agent did route itself but got wrong (the cases
+worth studying):
+
+![Failure review](docs/images/dashboard-failures.png)
+
 ## Limitations
 
 - **Main one: the agent does not beat intake routing on this data.** On the
