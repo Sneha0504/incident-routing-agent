@@ -26,11 +26,6 @@ def _neighbor_counts(neighbors):
     return counts
 
 
-def _is_rate_limit(err):
-    text = str(err).lower()
-    return "429" in text or "rate limit" in text or "ratelimit" in text
-
-
 # Two prompt versions we compare in the evaluation.
 PROMPTS = {
     "v1": (
@@ -113,10 +108,11 @@ def _run_tool(name, args, row, toolbox):
     if name == "find_similar_incidents":
         k = int(args.get("k", config.TOP_K))
         neighbors = toolbox.find_similar_incidents(row, k=k)
-        # hand back a compact view
-        return neighbors, [{"group": n["group"],
-                            "similarity": round(n["similarity"], 3)}
-                           for n in neighbors]
+        # only show the LLM the top few, to keep the prompt small
+        shown = neighbors[:config.LLM_PROMPT_NEIGHBORS]
+        return shown, [{"group": n["group"],
+                        "similarity": round(n["similarity"], 3)}
+                       for n in shown]
     if name == "get_group_history":
         return None, toolbox.get_group_history(args["group"], args.get("category"))
     raise ValueError(f"unknown tool {name}")
@@ -132,20 +128,14 @@ def _route_llm(row, toolbox, backend, prompt_version, threshold):
     tool_calls_log = []
     neighbors_seen = []
     retried = False
-    rate_retries = 0
 
     for _ in range(config.MAX_TOOL_STEPS):
-        # The API can fail (bad tool call -> HTTP 400 tool_use_failed, or a 429
-        # rate limit). Treat a failure like a malformed call: retry once, then
-        # escalate. Back off and retry a few times on rate limits. Note: each
-        # retry uses up one of the MAX_TOOL_STEPS iterations.
+        # The backend already waits out 429 rate limits (honoring Retry-After).
+        # Any other failure (e.g. HTTP 400 tool_use_failed) is treated like a
+        # malformed call: retry once, then escalate.
         try:
             msg = backend.chat(messages, TOOL_SCHEMAS)
         except Exception as err:
-            if _is_rate_limit(err) and rate_retries < 3:
-                rate_retries += 1
-                time.sleep(5 * rate_retries)
-                continue
             if not retried:
                 retried = True
                 continue

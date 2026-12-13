@@ -3,5 +3,10 @@
     "agent_self_accuracy_on_answered": 0.778,
     "sample_size": 300,
     "seed": 42
+  },
+  "groq": {
+    "agent_self_accuracy_on_answered": 0.671,
+    "sample_size": 120,
+    "seed": 42
   }
 }

@@ -1,36 +1,26 @@
-# Evaluation (STAND-IN (offline, no LLM))
+# Evaluation (groq / openai/gpt-oss-20b)
 
-Sample: 300 test incidents (seed 42), escalation threshold 0.6.
+Sample: 120 test incidents (seed 42), escalation threshold 0.6.
+
+> Reduced clean sample (120 tickets, prompt(s) v1), paced to respect the Groq free-tier 8,000 tokens/min limit - see README limitations.
 
 ## Forced top-1 accuracy on EVERY ticket (no escalation)
 
 | Method | Forced top-1 (all tickets) |
 |---|---|
-| intake routing | 0.693 |
-| sklearn (logreg) | 0.673 |
-| agent (v1) | 0.637 |
-| agent (v2) | 0.637 |
+| intake routing | 0.667 |
+| sklearn (logreg) | 0.708 |
+| agent (v1) | 0.550 |
 
 ## Fair comparison on the agent's answered subset
 
-### Prompt v1 (agent answered 171/300, escalated 43%)
+### Prompt v1 (agent answered 70/120, escalated 42%)
 
 | Method | Accuracy on the SAME answered tickets |
 |---|---|
-| agent | 0.778 |
-| intake routing | 0.789 |
-| sklearn (logreg) | 0.778 |
+| agent | 0.671 |
+| intake routing | 0.729 |
+| sklearn (logreg) | 0.786 |
 
-Mean latency 0.012s (median 0.011s).
+Mean latency 503.262s (median 559.250s).
 
-### Prompt v2 (agent answered 171/300, escalated 43%)
-
-| Method | Accuracy on the SAME answered tickets |
-|---|---|
-| agent | 0.778 |
-| intake routing | 0.789 |
-| sklearn (logreg) | 0.778 |
-
-Mean latency 0.011s (median 0.011s).
-
-> NOTE: STAND-IN numbers (offline deterministic backend). The two prompt versions are identical here because the stand-in ignores the prompt. Replace with the real Groq run (see README).

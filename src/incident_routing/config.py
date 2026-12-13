@@ -28,7 +28,7 @@ for d in (DATA_PROCESSED, OUTPUTS, FIGURES, TABLES, INDEX_DIR):
 LLM_BACKEND = os.getenv("LLM_BACKEND", "groq")
 
 # Model names per backend (free tiers / local).
-GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.1-8b-instant")
+GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.1:8b")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-1.5-flash")
 
@@ -38,9 +38,18 @@ SEED = 42
 # Retrieval / agent knobs.
 EMBED_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 TOP_K = 10
-MAX_TOOL_STEPS = 5
+# Only show the LLM the top few neighbors to keep the prompt small (retrieval and
+# group stats still use all TOP_K internally).
+LLM_PROMPT_NEIGHBORS = 5
+# Kept low (3) so a throttled free-tier run stays feasible.
+MAX_TOOL_STEPS = 3
 # A match is "weak" if the best neighbor similarity is below this.
 WEAK_MATCH_SIM = 0.45
+
+# Groq free tier for gpt-oss-20b is ~8,000 tokens/minute. When --paced is on we
+# keep usage under this headroom in a rolling 60-second window.
+TPM_LIMIT = 8000
+TPM_HEADROOM = 7000
 # Default escalation threshold (tuned on a validation slice later).
 DEFAULT_CONFIDENCE_THRESHOLD = 0.5
 

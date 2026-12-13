@@ -25,7 +25,8 @@ closed_at, incident_state, made_sla, etc.).
 - `escalate_to_human` - hand off when unsure.
 
 ## Guardrails
-- At most 5 tool steps per ticket.
+- At most 3 tool steps per ticket (kept low so a throttled free-tier run stays
+  feasible).
 - A malformed tool call is retried once, then the ticket is escalated.
 - Escalate when confidence is below the tuned threshold, the top retrieved groups
   tie, or the best similarity is weak.

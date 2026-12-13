@@ -29,4 +29,3 @@ Build a project called "Incident Routing Agent" in Python and publish it to GitH
 - Use plain wording in the README.
 - Do not mention any employer or job posting.
 - Include a short "limitations" section.
-- No Claude watermark anywhere; author as the user.

@@ -50,7 +50,8 @@ archive.ics.uci.edu and caches it under `data/raw/`.
    uses tool calling (`find_similar_incidents`, `get_group_history`,
    `propose_route`, `escalate_to_human`), reasons over the neighbors, picks a
    group, and reports a confidence. Malformed tool call -> retry once -> escalate.
-   Max 5 tool steps. Weak retrieval matches fall back to escalation.
+   Max 3 tool steps (kept low so a throttled free-tier run stays feasible). Weak
+   retrieval matches fall back to escalation.
 5. **Human checkpoint** (`scripts/tune_threshold.py`) - escalate when confidence
    is below a threshold or the top retrieved groups tie. The threshold is tuned on
    a validation slice of history, never on the test set.
@@ -109,7 +110,7 @@ least half the tickets).
 Evaluated on a fixed random sample of **300** test incidents (seed 42), threshold
 0.6. These are **STAND-IN** numbers (offline deterministic backend); they prove the
 pipeline end to end without an API key. Both prompt versions are identical here
-because the stand-in ignores the prompt. The real Groq numbers are pending (below).
+because the stand-in ignores the prompt. The real Groq run (below) tells the same story.
 
 **Primary metric - forced top-1 accuracy over every ticket** (each method must
 route all 300, no escalation):
@@ -147,20 +148,45 @@ voting does not add information the dispatcher did not already have; it mostly
 re-finds the same group and sometimes overrides a correct one. Real ticket text
 would likely change this, but it is not in the data.
 
-### Real Groq numbers (to be filled in by the user)
+### Real Groq numbers (measured) - same story, more clearly
 
-**Pending.** Add `GROQ_API_KEY` to `.env`, then run:
+These are the real tool-calling agent numbers from Groq, model
+**`openai/gpt-oss-20b`**, on a **reduced paced sample of 120** test incidents
+(seed 42), prompt v1, threshold 0.6. The free tier is small (about 8,000
+tokens/minute, 1,000 requests/day), so the run is paced to stay under the limit
+(rolling 60-second window, honoring Retry-After on any 429). Reproduce with:
 
 ```
-make eval        # uses Groq because LLM_BACKEND=groq and a key is present
-make impact
-make test
+# add GROQ_API_KEY to .env first
+python scripts/evaluate.py --sample 120 --prompt v1 --paced
 ```
 
-That regenerates `outputs/tables/eval_table.md` and `eval_results.json` with the
-real agent (tool-calling LLM) numbers for both prompt versions, and records the
-Groq regression baseline. Paste that table here. We have not fabricated any Groq
-numbers.
+**Forced top-1 accuracy over every ticket** (each method routes all 120, no escalation):
+
+| Method | Forced top-1 (all 120 tickets) |
+|---|---|
+| intake routing | **0.667** |
+| sklearn (logreg) | **0.708** |
+| agent (real LLM) | 0.550 |
+
+**Fair comparison on the agent's answered subset.** The agent self-answered 70 of
+120 (it escalated the other 42%); all three methods are scored on the **same 70
+tickets the agent answered**:
+
+| Method | Accuracy on the same 70 answered tickets |
+|---|---|
+| agent | 0.671 |
+| intake routing | **0.729** |
+| sklearn (logreg) | **0.786** |
+
+Same conclusion as the stand-in, only sharper: the real LLM agent is **last** on
+forced top-1 (0.550 vs 0.667 vs 0.708) and loses to **both** baselines even on the
+tickets it chose to answer (0.671 vs intake 0.729 vs sklearn 0.786). With only
+anonymized codes to reason over, the LLM does not add information the dispatcher did
+not already have. These numbers were measured, not fabricated; they are a 120-ticket
+paced sample, so they carry more sampling noise than the 300-ticket stand-in. Mean
+wall-clock latency was ~503s/ticket, but that is almost entirely the deliberate
+rate-limit pacing (forced sleeps between calls), not the model's own speed.
 
 ### Impact estimate (full test set) - net is negative
 
@@ -187,12 +213,14 @@ reassignment. Numbers are in `outputs/tables/impact.json`.
 
 ## Which model
 
-Default backend is **Groq free tier**, model **`llama-3.1-8b-instant`** (set in
-`.env`). The results table above is the offline stand-in; the Groq run is pending a
-key. A stronger model (e.g. a 70B-class model or a top API model) would likely pick
-better among near-tie neighbors and write better reasons, which could raise
-self-answered accuracy and/or let us lower the escalation rate. The backend is one
-config setting (`LLM_BACKEND`), so swapping it in is a one-line change.
+Default backend is **Groq free tier**, model **`openai/gpt-oss-20b`** (set in
+`.env`; Groq retired the older `llama-3.1-8b-instant`). The headline results table
+is the offline stand-in; the real Groq run (a 120-ticket paced pass, see above) has
+been measured and agrees. A stronger model (e.g. a 70B-class model or a top API model) would likely
+pick better among near-tie neighbors and write better reasons, which could raise
+self-answered accuracy and/or let us lower the escalation rate - though it still
+only has anonymized codes to work with. The backend is one config setting
+(`LLM_BACKEND`), so swapping it in is a one-line change.
 
 ## Setup and run
 
@@ -227,9 +255,15 @@ Without a key, `make all` runs the offline stand-in. Add a Groq key to `.env`
 - The impact SLA figure is a one-sided upper bound (correct routing is not the only
   driver of SLA); the reassignment "net +72" depends on the 1-per-harmed-ticket
   assumption, so we lead with the ticket-level net (-19) instead.
-- The headline numbers shown are the deterministic stand-in; the real Groq numbers
-  are pending the user's key. A stronger model might escalate smarter, but it still
-  only has codes to work with.
+- The headline numbers shown are the deterministic stand-in; the real Groq run
+  (120 paced tickets, prompt v1) has been measured and agrees - the agent is last
+  on forced top-1 (0.550) and loses to both baselines on its answered subset. A
+  stronger model might escalate smarter, but it still only has codes to work with.
+- The Groq free tier for `openai/gpt-oss-20b` is small (~8,000 tokens/min, 1,000
+  requests/day). The real agent run is therefore a reduced, paced sample (120
+  tickets, prompt v1) rather than the full 300 x 2, so its numbers carry more
+  sampling noise than the stand-in and baseline numbers. The `--paced` flag spaces
+  calls out to stay under the limit.
 - Evaluation uses a 300-incident sample for speed; baselines were also checked on
   the full test set.
 

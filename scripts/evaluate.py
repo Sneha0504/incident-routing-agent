@@ -16,6 +16,7 @@ We evaluate on a fixed random sample of the test set (seed 42) because an API/lo
 LLM is too slow to run on all 4,553 test incidents.
 """
 
+import argparse
 import json
 import os
 import statistics
@@ -26,9 +27,6 @@ from joblib import load
 
 from incident_routing import (agent, config, db, features, llm_backend,
                               retrieval, tools)
-
-SAMPLE_N = int(os.getenv("EVAL_SAMPLE", "300"))
-PROMPTS = ["v1", "v2"]
 
 
 def load_threshold():
@@ -64,14 +62,14 @@ def run_agent(sample, toolbox, backend, threshold, prompt_version, conn):
     return records, latencies
 
 
-def main():
+def main(sample_n, prompts, paced):
     test = pd.read_parquet(config.DATA_PROCESSED / "test.parquet")
-    sample = test.sample(min(SAMPLE_N, len(test)), random_state=config.SEED)
+    sample = test.sample(min(sample_n, len(test)), random_state=config.SEED)
 
     history = pd.read_parquet(config.DATA_PROCESSED / "history.parquet")
     retriever = retrieval.Retriever(name="history")
     toolbox = tools.ToolBox(retriever, history)
-    backend = llm_backend.get_backend()
+    backend = llm_backend.get_backend(paced=paced)
     threshold = load_threshold()
     conn = db.connect()
 
@@ -93,12 +91,12 @@ def main():
     sklearn_forced = _acc([(pred_by_num[n], true_by_num[n]) for n in true_by_num])
 
     print(f"backend={backend.name} model={backend.model} "
-          f"sample={len(sample)} threshold={threshold}")
+          f"sample={len(sample)} threshold={threshold} paced={paced}")
     print(f"forced top-1 (all tickets): intake={intake_forced:.3f} "
           f"sklearn={sklearn_forced:.3f}")
 
     per_prompt = []
-    for pv in PROMPTS:
+    for pv in prompts:
         records, latencies = run_agent(sample, toolbox, backend, threshold, pv, conn)
         n = len(records)
         answered = [r for r in records if r["answered"]]
@@ -138,6 +136,8 @@ def main():
         "sample_size": len(sample),
         "seed": config.SEED,
         "threshold": threshold,
+        "paced": paced,
+        "prompts_run": prompts,
         "forced_top1_all": {"intake_routing": intake_forced,
                             "sklearn": sklearn_forced},
         "per_prompt": per_prompt,
@@ -146,7 +146,7 @@ def main():
         json.dump(results, f, indent=2)
 
     write_markdown(results)
-    update_regression_baseline(backend.name, per_prompt)
+    update_regression_baseline(backend.name, per_prompt, len(sample))
     print(f"saved -> {config.TABLES / 'eval_results.json'}")
 
 
@@ -166,6 +166,16 @@ def write_markdown(results):
         f"Sample: {results['sample_size']} test incidents (seed {results['seed']}), "
         f"escalation threshold {results['threshold']}.",
         "",
+    ]
+    if results["paced"] or results["sample_size"] < 300:
+        prompts_txt = ", ".join(results["prompts_run"])
+        lines += [
+            f"> Reduced clean sample ({results['sample_size']} tickets, "
+            f"prompt(s) {prompts_txt}), paced to respect the Groq free-tier "
+            f"8,000 tokens/min limit - see README limitations.",
+            "",
+        ]
+    lines += [
         "## Forced top-1 accuracy on EVERY ticket (no escalation)",
         "",
         "| Method | Forced top-1 (all tickets) |",
@@ -201,14 +211,24 @@ def write_markdown(results):
     (config.TABLES / "eval_table.md").write_text("\n".join(lines) + "\n")
 
 
-def update_regression_baseline(backend_name, per_prompt):
+def update_regression_baseline(backend_name, per_prompt, sample_n):
     path = config.TABLES / "regression_baseline.json"
     data = json.load(open(path)) if path.exists() else {}
     best = max(r["agent_self_accuracy_on_answered"] for r in per_prompt)
     data[backend_name] = {"agent_self_accuracy_on_answered": best,
-                          "sample_size": SAMPLE_N, "seed": config.SEED}
+                          "sample_size": sample_n, "seed": config.SEED}
     json.dump(data, open(path, "w"), indent=2)
 
 
 if __name__ == "__main__":
-    main()
+    ap = argparse.ArgumentParser(description="Evaluate the agent vs baselines.")
+    ap.add_argument("--sample", type=int,
+                    default=int(os.getenv("EVAL_SAMPLE", "300")),
+                    help="number of test incidents to evaluate (default 300)")
+    ap.add_argument("--prompt", choices=["v1", "v2", "both"], default="both",
+                    help="which prompt version(s) to run")
+    ap.add_argument("--paced", action="store_true",
+                    help="pace LLM calls to respect the free-tier tokens/min limit")
+    args = ap.parse_args()
+    prompts = ["v1", "v2"] if args.prompt == "both" else [args.prompt]
+    main(args.sample, prompts, args.paced)

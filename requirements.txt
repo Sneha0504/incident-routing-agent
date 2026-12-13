@@ -19,6 +19,7 @@ huggingface-hub==0.36.2
 
 # LLM backends (groq is the default; openai client is used for ollama/gemini)
 groq==0.11.0
+httpx==0.27.2  # groq 0.11.0 is incompatible with httpx>=0.28 (removed the `proxies` arg)
 openai==1.51.0
 python-dotenv==1.0.1
 
